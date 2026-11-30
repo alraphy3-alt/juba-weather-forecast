@@ -1,0 +1,1169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>JUBA WEATHER FORECAST</title>
+
+<style>.refresh-btn {
+    margin-top: 15px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 25px;
+    background: white;
+    color: #173d65;
+    font-weight: bold;
+    cursor: pointer;
+}
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 18px;
+    font-family: Arial, sans-serif;
+    color: white;
+    min-height: 100vh;
+    background: linear-gradient(160deg,#102b50,#17618a);
+    transition: background 1s ease;
+    overflow-x: hidden;
+}
+
+/* WEATHER BACKGROUNDS */
+
+body.sunny {
+    background: linear-gradient(160deg,#e89b36,#df633b,#173d65);
+}
+
+body.cloudy {
+    background: linear-gradient(160deg,#536779,#344c68,#142b49);
+}
+
+body.rainy {
+    background: linear-gradient(160deg,#101c35,#243e5d,#102b43);
+}
+
+body.stormy {
+    background: linear-gradient(160deg,#111323,#34314d,#172b42);
+}
+
+body.clear-night {
+    background: linear-gradient(160deg,#080e28,#17294b,#263b58);
+}
+  /* REALISTIC RAIN ON GLASS */
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: -20%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+}
+
+
+
+body > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* REALISTIC RAIN ON GLASS */
+
+body.rainy::before,
+body.stormy::before {
+    content: "";
+    position: fixed;
+    inset: -20%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.85;
+
+    background-image:
+    radial-gradient(ellipse 7px 16px at 10% 20%, rgba(230,245,255,0.9), transparent 80%),
+    radial-gradient(ellipse 6px 14px at 25% 65%, rgba(230,245,255,0.8), transparent 80%),
+    radial-gradient(ellipse 8px 20px at 45% 35%, rgba(230,245,255,0.8), transparent 80%),
+    radial-gradient(ellipse 3px 7px at 70% 15%, rgba(230,245,255,0.8), transparent 80%),
+    radial-gradient(ellipse 5px 10px at 90% 75%, rgba(230,245,255,0.8), transparent 80%),
+    radial-gradient(ellipse 3px 8px at 15% 20%, rgba(230,245,255,0.8), transparent 90%),
+    radial-gradient(ellipse 5px 12px at 35% 55%, rgba(230,245,255,0.75), transparent 90%),
+    radial-gradient(ellipse 3px 7px at 60% 35%, rgba(230,245,255,0.8), transparent 90%),
+    radial-gradient(ellipse 4px 10px at 80% 70%, rgba(230,245,255,0.75), transparent 90%),
+      linear-gradient(
+    175deg,
+    transparent 0%,
+    rgba(220,240,255,0.25) 45%,
+    transparent 100%
+);
+
+    animation: glassRain 12s linear infinite, waterTrail 8s linear infinite;
+}
+
+body.light-rain::before {
+    animation-duration: 20s;
+    opacity: 0.35;
+}
+
+body.moderate-rain::before {
+    animation-duration: 12s;
+    opacity: 0.65;
+}
+
+body.heavy-rain::before {
+    animation-duration: 5s;
+    opacity: 0.95;
+  }
+
+@keyframes glassRain {
+    0% {
+        transform: translateY(-30px) translateX(0);
+    }
+    50% {
+        transform: translateY(40vh) translateX(8px);
+    }
+    100% {
+        transform: translateY(100vh) translateX(-5px);
+    }
+}
+
+@keyframes waterTrail {
+    0% {
+        transform: translateY(-100px);
+        opacity: 0;
+    }
+    15% {
+        opacity: 0.8;
+    }
+    100% {
+        transform: translateY(100vh);
+        opacity: 0;
+    }
+}
+
+.container {
+    position: relative;
+    z-index: 1;
+    max-width: 460px;
+    margin: auto;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.header h1 {
+    font-size: 27px;
+    letter-spacing: 2px;
+}
+
+.header p {
+    color: #d6eaff;
+}
+
+.card {
+    background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(8px);
+}
+
+.current {
+    text-align: center;
+}
+
+.location {
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.weather-icon {
+    font-size: 75px;
+    margin: 15px;
+}
+
+.temperature {
+    font-size: 65px;
+    font-weight: bold;
+}
+
+.condition {
+    font-size: 19px;
+    margin-top: 5px;
+}
+
+.current-details {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 8px;
+    margin-top: 25px;
+}
+
+.current-details div {
+    background: rgba(255,255,255,0.12);
+    padding: 12px 5px;
+    border-radius: 12px;
+}
+
+.current-details small {
+    display: block;
+    color: #d1e5fa;
+    margin-bottom: 8px;
+}
+
+.forecast-title {
+    margin: 25px 0 15px;
+}
+
+.day-card {
+    background: linear-gradient(
+        135deg,
+        rgba(255,255,255,0.18),
+        rgba(255,255,255,0.07)
+    );
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 5px 18px rgba(0,0,0,0.12);
+    backdrop-filter: blur(10px);
+}
+
+.day-name {
+    font-size: 21px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+}
+
+.day-condition {
+    margin-top: 12px;
+    font-size: 20px;
+    font-weight: 600;
+    color: #eaf5ff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+.day-temperature {
+    margin-top: 12px;
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 700;
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.10);
+    border-radius: 12px;
+  }
+
+.day-details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 18px;
+    text-align: center;
+}
+
+.day-details div {
+    background: rgba(255,255,255,0.10);
+    border-radius: 12px;
+    padding: 12px 5px;
+    font-size: 12px;
+    color: #d5eaff;
+}
+
+.day-details strong {
+    display: block;
+    margin-top: 7px;
+    font-size: 15px;
+    color: #ffffff;
+}
+
+.day-details div {
+    background: rgba(255,255,255,0.12);
+    padding: 10px 3px;
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.day-details strong {
+    display: block;
+    margin-top: 7px;
+    font-size: 14px;
+}
+
+.author {
+    line-height: 1.7;
+}
+
+.author h2 {
+    margin-top: 0;
+}
+
+.author a {
+    color: #bce5ff;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.footer {
+    text-align: center;
+    color: #d0e5f7;
+    font-size: 12px;
+    padding: 15px;
+}
+  .location-search {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 18px;
+    padding: 18px;
+    margin: 15px 0;
+}
+
+.location-search h2 {
+    font-size: 19px;
+    margin: 0 0 14px;
+    color: white;
+}
+
+#locationSelect {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: #173653;
+    color: white;
+    font-size: 15px;
+    outline: none;
+}
+
+#locationSelect option {
+    background: #173653;
+    color: white;
+}
+
+#locationSelect optgroup {
+    background: #10283f;
+    color: #9fd3ff;
+}
+  .temperature-marker {
+    background: transparent;
+    border: none;
+}
+
+.temp-label {
+    background: rgba(10, 25, 45, 0.92);
+    color: white;
+    border: 1px solid #55c8ff;
+    border-radius: 10px;
+    padding: 6px;
+    width: 90px;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+    font-family: Arial, sans-serif;
+}
+
+.temp-label strong {
+    display: block;
+    font-size: 12px;
+}
+
+.temp-label span {
+    display: block;
+    font-size: 17px;
+    font-weight: bold;
+    color: #65d5ff;
+  }
+  #weatherAlerts {
+    padding: 18px;
+    margin-bottom: 15px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #172b43, #263f5c);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+}
+
+#weatherAlerts h2 {
+    margin-top: 0;
+    color: white;
+    font-size: 20px;
+}
+
+#alertMessage {
+    color: #cbd5e1;
+    font-weight: 500;
+    margin-bottom: 0;
+}
+  .alert-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 19px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.alert-status {
+    background: rgba(74, 222, 128, 0.15);
+    color: #4ade80;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+  #weatherNotification {
+    display: none;
+    margin-top: 15px;
+    padding: 16px;
+    border-radius: 16px;
+    background: #172b43;
+    color: white;
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 5px 18px rgba(0,0,0,0.18);
+}
+
+.notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: #cbd5e1;
+}
+
+.notification-title {
+    font-size: 17px;
+    font-weight: bold;
+    margin-bottom: 6px;
+    color: white;
+}
+
+.notification-message {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #cbd5e1;
+}
+</style>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+
+<body>
+  <div class="location-search">
+    <h2>📍 Choose Location</h2>
+
+    <select id="locationSelect" onchange="changeLocation()">
+    <optgroup label="States">
+        <option value="Juba">Central Equatoria — Juba</option>
+        <option value="Torit">Eastern Equatoria — Torit</option>
+        <option value="Yambio">Western Equatoria — Yambio</option>
+        <option value="Bor">Jonglei — Bor</option>
+        <option value="Rumbek">Lakes — Rumbek</option>
+        <option value="Bentiu">Unity — Bentiu</option>
+        <option value="Malakal">Upper Nile — Malakal</option>
+        <option value="Kuajok">Warrap — Kuajok</option>
+        <option value="Aweil">Northern Bahr el Ghazal — Aweil</option>
+        <option value="Wau">Western Bahr el Ghazal — Wau</option>
+    </optgroup>
+
+    <optgroup label="Administrative Areas">
+        <option value="Abyei">Abyei</option>
+        <option value="Pariang">Ruweng — Pariang</option>
+        <option value="Pibor">Greater Pibor — Pibor</option>
+    </optgroup>
+    </select>
+  </div>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🌤 JUBA WEATHER</h1>
+        <p>Weather Forecast for South Sudan</p>
+    </div>
+
+    <div class="card current">
+
+        <button onclick="refreshWeather()" class="refresh-btn">     🔄 Refresh Weather </button>
+
+        <div class="weather-icon">🌤️</div>
+<div id="locationName" style="font-size:18px;font-weight:bold;margin-bottom:10px;">
+    📍 Juba, South Sudan
+</div>
+      
+        <div class="temperature">--°C</div>
+
+        <div class="condition">Loading weather...</div>
+<p id="lastUpdated" style="font-size:12px;color:#d1e5fa;">
+    Last updated: Waiting...
+</p>
+        <div class="current-details">
+
+            <div>
+                <small>Humidity</small>
+                <strong id="humidity">--%</strong>
+            </div>
+
+            <div>
+                <small>Rain</small>
+                <strong id="rain">-- mm</strong>
+            </div>
+
+            <div>
+    <small>Wind Speed</small>
+    <strong id="wind">-- km/h</strong>
+    <small id="windDirection">Direction: --</small>
+            </div>
+
+                </div>
+    </div>
+
+    <div class="card" style="display:flex;justify-content:space-around;text-align:center;">
+        <div>
+            <div style="font-size:25px;">🌅</div>
+            <strong>Sunrise</strong>
+            <p id="sunrise">--:--</p>
+        </div>
+        <div>
+            <div style="font-size:25px;">🌇</div>
+            <strong>Sunset</strong>
+            <p id="sunset">--:--</p>
+        </div>
+    </div>
+
+<div class="card">
+
+    <div id="weatherAlerts">
+
+    <div class="alert-header">
+        <span>🛡️ Weather Alerts</span>
+        <span class="alert-status">CLEAR</span>
+    </div>
+
+    <p id="alertMessage">Checking weather conditions...</p>
+      <div id="weatherNotification"></div>
+
+    </div>
+
+    <h2>🕒 Hourly Forecast</h2>
+
+    <div id="hourlyForecast">
+        Loading hourly forecast...
+    </div>
+</div>
+  <div class="card">
+    <h2>🗺️ South Sudan Weather Map</h2>
+    <div id="weatherMap" style="height:350px;border-radius:15px;overflow:hidden;">
+    </div>
+</div>
+
+<div class="card">
+    <h2>📊 Weather Charts</h2>
+    <h3>Temperature Forecast</h3>
+    <canvas id="temperatureChart"></canvas>
+
+    <h3>Rainfall Forecast</h3>
+    <canvas id="rainChart"></canvas>
+</div>
+  
+    <h2 class="forecast-title">📅 7-Day Forecast</h2>
+
+    <div id="weeklyForecast">
+        Loading weekly forecast...
+    </div>
+
+    <div class="card author">
+
+        <h2>👨‍💻 About the Author</h2>
+
+        <p>
+            JUBA WEATHER was created by Raphy,
+            a young developer passionate about technology,
+            innovation and digital solutions, for more send us Email.
+        </p>
+
+        <p>
+            His vision is to make reliable weather
+            information accessible to people across
+            South Sudan.
+        </p>
+
+        <hr>
+
+        <h3>Contact the Author</h3>
+
+        <p>👤 Author: Raphy</p>
+
+        <p>
+            📧 Email:
+            <a href="mailto:alraphy3@gmail.com">
+                alraphy3@gmail.com
+            </a>
+        </p>
+
+        <strong>Created with passion by Raphy (KHOTTON).</strong>
+
+    </div>
+
+    <div class="footer">
+        JUBA WEATHER © 2026<br>
+        Powered by Open-Meteo
+    </div>
+
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    
+async function getHourlyForecast() {
+
+    const coords = locations[activeLocation];
+
+const url =
+    `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Africa%2FJuba&forecast_days=1`;
+  
+    try {
+
+        const response = await fetch(url);
+
+        if (!response.ok) throw new Error("Hourly forecast unavailable");
+
+        const data = await response.json();
+
+      
+
+        const container =
+            document.getElementById("hourlyForecast");
+
+        container.innerHTML = "";
+
+        const now = new Date();
+
+        let start = data.hourly.time.findIndex(time =>
+            new Date(time) >= now
+        );
+
+        if (start < 0) start = 0;
+
+        for (let i = start; i < Math.min(start + 8, data.hourly.time.length); i++) {
+
+            const time = new Date(data.hourly.time[i]);
+
+            const clock = time.toLocaleTimeString("en-GB", {
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+
+            const temperature =
+                Math.round(data.hourly.temperature_2m[i]);
+
+            const rain =
+                data.hourly.precipitation_probability[i] ?? "--";
+
+            const code = data.hourly.weather_code[i];
+
+            const item = document.createElement("div");
+
+            container.style.cssText =
+    "display:flex;gap:12px;overflow-x:auto;padding:10px 2px 15px;";
+
+item.style.cssText =
+    "flex:0 0 90px;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 10px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:16px;scroll-snap-align:start;";
+
+item.innerHTML = `
+    <span style="font-size:14px;">${clock}</span>
+    <span style="font-size:28px;">${getIcon(code,1)}</span>
+    <strong style="font-size:21px;">${temperature}°C</strong>
+    <span style="font-size:12px;">🌧️ ${rain}%</span>
+`;
+
+            container.appendChild(item);
+        }
+
+    } catch(error) {
+
+        document.getElementById("hourlyForecast").textContent =
+            "Unable to load hourly forecast.";
+
+    }
+}
+
+  function refreshWeather() {
+    getWeather();
+    getWeeklyForecast();
+    getHourlyForecast();
+  }
+
+function getCondition(code) {
+    if (code === 0) return "Clear Sky";
+    if (code <= 3) return "Partly Cloudy";
+    if (code <= 48) return "Foggy";
+    if (code <= 57) return "Drizzle";
+    if (code <= 67) return "Rainy";
+    if (code <= 77) return "Snow";
+    if (code <= 82) return "Rain Showers";
+    if (code <= 86) return "Snow Showers";
+    if (code <= 99) return "Thunderstorm";
+    return "Unknown";
+}
+
+function getIcon(code, isDay) {
+    if (code === 0) return isDay ? "☀️" : "🌙";
+    if (code <= 3) return "🌤️";
+    if (code <= 48) return "🌫️";
+    if (code <= 57) return "🌦️";
+    if (code <= 67) return "🌧️";
+    if (code <= 77) return "❄️";
+    if (code <= 82) return "🌦️";
+    return "⛈️";
+}
+
+function changeBackground(code, isDay) {
+
+    document.body.classList.remove(     "sunny",     "cloudy",     "rainy",     "stormy",     "clear-night" );
+
+    if (!isDay && code <= 3) {
+        document.body.classList.add("clear-night");
+    }
+    else if (code === 0) {
+        document.body.classList.add("sunny");
+    }
+    else if (code <= 48) {
+    document.body.classList.add("cloudy");
+  }
+    else if (code >= 95) {
+        document.body.classList.add("stormy");
+    }
+    else if (code >= 51) {
+        document.body.classList.add("rainy");
+    }
+  
+}
+const locations = {
+    Juba: { lat: 4.8594, lon: 31.5713 },
+    Torit: { lat: 4.4117, lon: 32.5700 },
+    Yambio: { lat: 4.5721, lon: 28.3955 },
+    Bor: { lat: 6.2089, lon: 31.5586 },
+    Rumbek: { lat: 6.8062, lon: 29.6774 },
+    Bentiu: { lat: 9.2572, lon: 29.7983 },
+    Malakal: { lat: 9.5334, lon: 31.6605 },
+    Kuajok: { lat: 8.3100, lon: 27.9900 },
+    Aweil: { lat: 8.7682, lon: 27.3975 },
+    Wau: { lat: 7.7011, lon: 27.9897 },
+    Abyei: { lat: 9.5900, lon: 28.4300 },
+    Pariang: { lat: 9.9000, lon: 29.2700 },
+    Pibor: { lat: 6.7980, lon: 33.1300 }
+};
+  const weatherMap = L.map("weatherMap").setView(
+    [7.5, 30.5], 6
+);
+
+L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {
+        attribution: "Tiles © Esri"
+    }
+).addTo(weatherMap);
+
+const weatherMarkers = {};
+
+Object.entries(locations).forEach(([name, coords]) => {
+
+    const temperatureLabel = L.divIcon({
+        className: "temperature-marker",
+        html: `<div class="temp-label">
+            <strong>${name}</strong>
+            <span id="map-temp-${name}">--°C</span>
+        </div>`,
+        iconSize: [90, 48],
+        iconAnchor: [45, 24]
+    });
+
+    weatherMarkers[name] = L.marker(
+        [coords.lat, coords.lon],
+        { icon: temperatureLabel }
+    ).addTo(weatherMap);
+
+});
+
+let activeLocation = "Juba";
+  async function updateAllMapTemperatures() {
+
+    for (const [name, coords] of Object.entries(locations)) {
+
+        const url =
+            `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m&timezone=Africa%2FJuba`;
+
+        try {
+            const response = await fetch(url);
+            const data = await response.json();
+
+            const tempElement = document.getElementById(
+                "map-temp-" + name
+            );
+
+            if (tempElement) {
+                tempElement.textContent =
+                    Math.round(data.current.temperature_2m) + "°C";
+            }
+
+        } catch (error) {
+            console.log("Weather error for " + name);
+        }
+    }
+                                  }
+  function changeLocation() {
+    activeLocation =
+        document.getElementById("locationSelect").value;
+
+    getWeather();
+    getWeeklyForecast();
+    getHourlyForecast();
+  }
+async function getWeather() {
+
+    const coords = locations[activeLocation];
+
+const url =
+    `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,precipitation_probability_max,wind_speed_10m_max,precipitation_sum,sunrise,sunset&timezone=Africa%2FJuba&forecast_days=7`;
+    try {
+
+        const response = await fetch(url);
+
+        if (!response.ok) throw new Error("Weather unavailable");
+
+        const data = await response.json();
+      const mapTemp = document.getElementById(
+    "map-temp-" + activeLocation
+);
+
+if (mapTemp) {
+    mapTemp.textContent =
+        Math.round(data.current.temperature_2m) + "°C";
+  }
+
+        const c = data.current;
+      const alertMessage = document.getElementById("alertMessage");
+const alertStatus = document.querySelector(".alert-status");
+
+if (c.weather_code >= 95) {
+    alertStatus.textContent = "STORM";
+    alertMessage.textContent = "Thunderstorm conditions detected.";
+
+    showWeatherNotification(
+        "Thunderstorm nearby",
+        "A thunderstorm is expected. Consider staying somewhere sheltered.",
+        "⛈️"
+    );
+
+} else if (
+    (c.weather_code >= 61 && c.weather_code <= 67) ||
+    (c.weather_code >= 80 && c.weather_code <= 82)
+) {
+    alertStatus.textContent = "RAIN";
+    alertMessage.textContent = "Rain is currently detected.";
+
+    showWeatherNotification(
+        "Rain update",
+        "Rain is detected. You may want to carry an umbrella.",
+        "🌧️"
+    );
+
+} else if (c.wind_speed_10m >= 40) {
+    alertStatus.textContent = "WIND";
+    alertMessage.textContent = "Strong winds are currently detected.";
+
+    showWeatherNotification(
+        "Wind update",
+        "Wind speeds are elevated. Take care outdoors.",
+        "💨"
+    );
+
+} else if (c.temperature_2m >= 38) {
+    alertStatus.textContent = "HEAT";
+    alertMessage.textContent = "Temperatures are very high.";
+
+    showWeatherNotification(
+        "Warm weather today",
+        "Temperatures are high. Remember to stay hydrated!",
+        "☀️"
+    );
+
+} else {
+    alertStatus.textContent = "CLEAR";
+    alertMessage.textContent = "● All weather conditions are currently stable.";
+
+    showWeatherNotification(
+        "Weather looks calm",
+        "Current weather conditions are looking good.",
+        "🌤️"
+    );
+      }
+      const sunrise = data.daily.sunrise[0];
+const sunset = data.daily.sunset[0];
+
+document.getElementById("sunrise").textContent =
+    new Date(sunrise).toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Africa/Juba"
+    });
+
+document.getElementById("sunset").textContent =
+    new Date(sunset).toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Africa/Juba"
+    });
+      const rainAmount = c.precipitation || 0;
+      
+
+document.body.classList.remove("light-rain", "moderate-rain", "heavy-rain");
+
+if (c.weather_code >= 51 && c.weather_code <= 82) {
+    if (rainAmount > 5) {
+        document.body.classList.add("heavy-rain");
+    } else if (rainAmount > 1) {
+        document.body.classList.add("moderate-rain");
+    } else if (rainAmount > 0) {
+        document.body.classList.add("light-rain");
+    }
+        }
+      
+      document.getElementById("locationName").textContent =
+    "📍 " + activeLocation + ", South Sudan";
+document.getElementById("lastUpdated").textContent =
+    "Last updated: " +
+    new Date().toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit"
+    });
+      
+        document.querySelector(".temperature").textContent =
+            Math.round(c.temperature_2m) + "°C";
+
+        document.querySelector(".condition").textContent =
+            getCondition(c.weather_code);
+
+        document.querySelector(".weather-icon").textContent =
+            getIcon(c.weather_code,c.is_day);
+
+        document.getElementById("humidity").textContent =
+            c.relative_humidity_2m + "%";
+
+        document.getElementById("rain").textContent =
+            c.precipitation + " mm";
+
+        document.getElementById("wind").textContent =
+            c.wind_speed_10m + " km/h";
+      const directions = [
+    "North", "North-East", "East", "South-East",
+    "South", "South-West", "West", "North-West"
+];
+
+const windDirection = directions[
+    Math.round(c.wind_direction_10m / 45) % 8
+];
+
+document.getElementById("windDirection").textContent =
+    "Direction: " + windDirection;
+
+        changeBackground(c.weather_code,c.is_day);
+
+    } catch(error) {
+
+        document.querySelector(".condition").textContent =
+            "Unable to load weather. Check internet.";
+
+    }
+}
+  function showWeatherNotification(title, message, icon) {
+    const notification = document.getElementById("weatherNotification");
+
+    notification.innerHTML = `
+        <div class="notification-header">
+            <span>🌤️ JUBA WEATHER</span>
+            <span>NOW</span>
+        </div>
+
+        <div class="notification-title">
+            ${icon} ${title}
+        </div>
+
+        <div class="notification-message">
+            ${message}
+        </div>
+    `;
+
+    notification.style.display = "block";
+  }
+  let temperatureChartInstance;
+let rainChartInstance;
+
+function updateWeatherCharts(data) {
+
+    const days = data.daily.time.map(date =>
+        new Date(date + "T12:00:00").toLocaleDateString("en-US", {
+            weekday: "short"
+        })
+    );
+
+    if (temperatureChartInstance) {
+        temperatureChartInstance.destroy();
+    }
+
+    if (rainChartInstance) {
+        rainChartInstance.destroy();
+    }
+
+    temperatureChartInstance = new Chart(
+        document.getElementById("temperatureChart"),
+        {
+            type: "line",
+            data: {
+                labels: days,
+                datasets: [
+                    {
+                        label: "Maximum °C",
+                        data: data.daily.temperature_2m_max
+                    },
+                    {
+                        label: "Minimum °C",
+                        data: data.daily.temperature_2m_min
+                    }
+                ]
+            },
+            options: {
+                responsive: true
+            }
+        }
+    );
+
+    rainChartInstance = new Chart(
+        document.getElementById("rainChart"),
+        {
+            type: "bar",
+            data: {
+                labels: days,
+                datasets: [{
+                    label: "Rainfall (mm)",
+                    data: data.daily.precipitation_sum
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        }
+    );
+}
+
+async function getWeeklyForecast() {
+
+    const coords = locations[activeLocation];
+
+const url =
+    `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean,precipitation_probability_max,wind_speed_10m_max,precipitation_sum&timezone=Africa%2FJuba&forecast_days=7`;
+    try {
+
+        const response = await fetch(url);
+
+        if (!response.ok) throw new Error("Forecast unavailable");
+
+        const data = await response.json();
+      
+        updateWeatherCharts(data);
+
+        const container =
+            document.getElementById("weeklyForecast");
+
+        container.innerHTML = "";
+
+        for (let i = 0; i < 7; i++) {
+
+            const date = new Date(data.daily.time[i] + "T12:00:00");
+
+            const day = date.toLocaleDateString("en-US", {
+    weekday: "long"
+});
+
+const formattedDate = date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+});
+
+            const code = data.daily.weather_code[i];
+
+            const item = document.createElement("div");
+
+            item.className = "day-card";
+
+            item.innerHTML = `
+                <div class="day-name">     ${day}     <div style="font-size:13px;font-weight:normal;color:#c8e4ff;margin-top:5px;">         ${formattedDate}     </div> </div>
+
+                <div class="day-condition">
+                    ${getIcon(code,1)} ${getCondition(code)}
+                </div>
+
+                <div class="day-temperature">
+                    High: ${Math.round(data.daily.temperature_2m_max[i])}°C
+                    &nbsp; Low: ${Math.round(data.daily.temperature_2m_min[i])}°C
+                </div>
+
+                <div class="day-details">
+
+                    <div>
+                        Humidity
+                        <strong>
+                            ${Math.round(data.daily.relative_humidity_2m_mean[i])}%
+                        </strong>
+                    </div>
+
+                    <div>
+                        Rain Chance
+                        <strong>
+                            ${data.daily.precipitation_probability_max[i] ?? "--"}%
+                        </strong>
+                    </div>
+
+                    <div>
+                        Wind Speed
+                        <strong>
+                            ${data.daily.wind_speed_10m_max[i]} km/h
+                        </strong>
+                    </div>
+                                        <div>
+                        Rainfall
+                        <strong>
+                            ${data.daily.precipitation_sum[i] ?? "--"} mm
+                        </strong>
+                    </div>
+
+                </div>
+            `;
+
+            container.appendChild(item);
+        }
+
+    } catch(error) {
+
+        document.getElementById("weeklyForecast").textContent =
+            "Unable to load weekly forecast. Check internet.";
+
+    }
+}
+
+getWeather();
+getWeeklyForecast();
+getHourlyForecast();
+updateAllMapTemperatures();
+  
+</script>
+
+</body>
+</html>
