@@ -1,0 +1,11 @@
+{
+  "name": "JUBA WEATHER FORECAST",
+  "short_name": "JUBA WEATHER",
+  "description": "Weather forecasts and alerts for South Sudan.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#10243a",
+  "theme_color": "#173d65"
+}
