@@ -627,7 +627,7 @@ async function getHourlyForecast() {
     const coords = locations[activeLocation];
 
 const url =
-    `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&hourly=temperature_2m,precipitation_probability,weather_code&timezone=Africa%2FJuba&forecast_days=1`;
+    `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&hourly=temperature_2m,precipitation_probability,weather_code,is_day&timezone=Africa%2FJuba&forecast_days=1`;
   
     try {
 
@@ -668,6 +668,7 @@ const url =
                 data.hourly.precipitation_probability[i] ?? "--";
 
             const code = data.hourly.weather_code[i];
+            const isDay = data.hourly.is_day[i];
 
             const item = document.createElement("div");
 
@@ -679,7 +680,7 @@ item.style.cssText =
 
 item.innerHTML = `
     <span style="font-size:14px;">${clock}</span>
-    <span style="font-size:28px;">${getIcon(code,1)}</span>
+ <span style="font-size:28px;">${getIcon(code,isDay)}</span>
     <strong style="font-size:21px;">${temperature}°C</strong>
     <span style="font-size:12px;">🌧️ ${rain}%</span>
 `;
