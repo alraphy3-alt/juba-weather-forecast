@@ -64,7 +64,6 @@ body.heavy-rain::before{animation-duration:5s;opacity:.95}
 .notification-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13px;color:#cbd5e1}
 .notification-title{font-size:17px;font-weight:bold;margin-bottom:6px;color:white}
 .notification-message{font-size:14px;line-height:1.5;color:#cbd5e1}
-
 /* SOCIAL MEDIA APP STYLE */
 .social-card h2{margin-top:0}
 .social-link{display:flex;align-items:center;gap:14px;padding:13px;margin-top:10px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);text-decoration:none;color:white;transition:transform .2s,background .2s}
@@ -130,6 +129,16 @@ body.heavy-rain::before{animation-duration:5s;opacity:.95}
 </div>
 <div class="container">
 <div class="header"><h1>🌤 JUBA WEATHER</h1><p>Weather Forecast for South Sudan</p></div>
+<div class="card" style="text-align:center">
+  <h2>🌤️ Welcome to JUBA WEATHER</h2>
+  <p>Your trusted weather updates across South Sudan.</p>
+  <hr style="border-color:rgba(255,255,255,.2)">
+  <h3>📌 Important Notes</h3>
+  <p>Stay informed. Stay prepared.</p>
+  <hr style="border-color:rgba(255,255,255,.2)">
+  <strong>JUBA WEATHER © 2026</strong>
+  <p>Created by Al Raphy</p>
+</div>
 <div class="card current">
 <button onclick="refreshWeather()" class="refresh-btn">🔄 Refresh Weather</button>
 <div class="weather-icon">🌤️</div>
@@ -168,47 +177,30 @@ body.heavy-rain::before{animation-duration:5s;opacity:.95}
 <p>📧 Email: <a href="mailto:alraphy3@gmail.com">alraphy3@gmail.com</a></p>
 <strong>Created with passion by Raphy (KHOTTON).</strong>
 </div>
-
 <div class="card social-card">
   <h2>🌐 Connect With Me</h2>
   <p>Follow me on social media:</p>
-
   <a class="social-link" href="https://www.facebook.com/bwoy.sumo" target="_blank" rel="noopener noreferrer">
-    <span class="social-icon facebook-icon">
-      <img src="https://cdn.simpleicons.org/facebook/FFFFFF" alt="Facebook">
-    </span>
+    <span class="social-icon facebook-icon"><img src="https://cdn.simpleicons.org/facebook/FFFFFF" alt="Facebook"></span>
     <span><strong>Facebook</strong><small>Al Raphy</small></span>
   </a>
-
   <a class="social-link" href="https://www.instagram.com/al.raphy" target="_blank" rel="noopener noreferrer">
-    <span class="social-icon instagram-icon">
-      <img src="https://cdn.simpleicons.org/instagram/FFFFFF" alt="Instagram">
-    </span>
+    <span class="social-icon instagram-icon"><img src="https://cdn.simpleicons.org/instagram/FFFFFF" alt="Instagram"></span>
     <span><strong>Instagram</strong><small>Al Raphy</small></span>
   </a>
-
   <a class="social-link" href="https://www.tiktok.com/@khotton211" target="_blank" rel="noopener noreferrer">
-    <span class="social-icon tiktok-icon">
-      <img src="https://cdn.simpleicons.org/tiktok/FFFFFF" alt="TikTok">
-    </span>
+    <span class="social-icon tiktok-icon"><img src="https://cdn.simpleicons.org/tiktok/FFFFFF" alt="TikTok"></span>
     <span><strong>TikTok</strong><small>@khotton211</small></span>
   </a>
-
   <a class="social-link" href="https://x.com/AlRaphyxq1t" target="_blank" rel="noopener noreferrer">
-    <span class="social-icon x-icon">
-      <img src="https://cdn.simpleicons.org/x/FFFFFF" alt="X">
-    </span>
+    <span class="social-icon x-icon"><img src="https://cdn.simpleicons.org/x/FFFFFF" alt="X"></span>
     <span><strong>X</strong><small>Al Raphy</small></span>
   </a>
-
   <a class="social-link" href="https://youtube.com/@alraphy-s3y8p" target="_blank" rel="noopener noreferrer">
-    <span class="social-icon youtube-icon">
-      <img src="https://cdn.simpleicons.org/youtube/FFFFFF" alt="YouTube">
-    </span>
+    <span class="social-icon youtube-icon"><img src="https://cdn.simpleicons.org/youtube/FFFFFF" alt="YouTube"></span>
     <span><strong>YouTube</strong><small>Al Raphy</small></span>
   </a>
 </div>
-
 <div class="footer">JUBA WEATHER © 2026<br>Powered by Open-Meteo</div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -249,7 +241,6 @@ Abyei:{lat:9.5900,lon:28.4300},
 Pariang:{lat:9.9000,lon:29.2700},
 Pibor:{lat:6.7980,lon:33.1300}
 };
-
 let activeLocation="Juba";
 const weatherMap=L.map("weatherMap").setView([7.5,30.5],6);
 L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{attribution:"Tiles © Esri"}).addTo(weatherMap);
@@ -258,7 +249,6 @@ Object.entries(locations).forEach(([name,coords])=>{
 const marker=L.divIcon({className:"temperature-marker",html:`<div class="temp-label"><strong>${name}</strong><span id="map-temp-${name}">--°C</span></div>`,iconSize:[90,48],iconAnchor:[45,24]});
 weatherMarkers[name]=L.marker([coords.lat,coords.lon],{icon:marker}).addTo(weatherMap);
 });
-
 function getCondition(code){
 if(code===0)return "Clear Sky";
 if(code<=3)return "Partly Cloudy";
