@@ -64,6 +64,20 @@ body.heavy-rain::before{animation-duration:5s;opacity:.95}
 .notification-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13px;color:#cbd5e1}
 .notification-title{font-size:17px;font-weight:bold;margin-bottom:6px;color:white}
 .notification-message{font-size:14px;line-height:1.5;color:#cbd5e1}
+
+/* SOCIAL MEDIA APP STYLE */
+.social-card h2{margin-top:0}
+.social-link{display:flex;align-items:center;gap:14px;padding:13px;margin-top:10px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);text-decoration:none;color:white;transition:transform .2s,background .2s}
+.social-link:hover{transform:translateY(-2px);background:rgba(255,255,255,.14)}
+.social-icon{width:48px;height:48px;min-width:48px;border-radius:13px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.social-icon img{width:27px;height:27px;object-fit:contain;display:block}
+.facebook-icon{background:#0866FF}
+.instagram-icon{background:linear-gradient(45deg,#FFDC80,#F77737,#E1306C,#C13584,#833AB4)}
+.tiktok-icon{background:#000000}
+.x-icon{background:#000000}
+.youtube-icon{background:#FF0000}
+.social-link strong{display:block;font-size:15px}
+.social-link small{display:block;margin-top:5px;color:#cbdff1;font-size:12px}
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="manifest" href="manifest.json">
@@ -154,6 +168,47 @@ body.heavy-rain::before{animation-duration:5s;opacity:.95}
 <p>📧 Email: <a href="mailto:alraphy3@gmail.com">alraphy3@gmail.com</a></p>
 <strong>Created with passion by Raphy (KHOTTON).</strong>
 </div>
+
+<div class="card social-card">
+  <h2>🌐 Connect With Me</h2>
+  <p>Follow me on social media:</p>
+
+  <a class="social-link" href="https://www.facebook.com/bwoy.sumo" target="_blank" rel="noopener noreferrer">
+    <span class="social-icon facebook-icon">
+      <img src="https://cdn.simpleicons.org/facebook/FFFFFF" alt="Facebook">
+    </span>
+    <span><strong>Facebook</strong><small>Al Raphy</small></span>
+  </a>
+
+  <a class="social-link" href="https://www.instagram.com/al.raphy" target="_blank" rel="noopener noreferrer">
+    <span class="social-icon instagram-icon">
+      <img src="https://cdn.simpleicons.org/instagram/FFFFFF" alt="Instagram">
+    </span>
+    <span><strong>Instagram</strong><small>Al Raphy</small></span>
+  </a>
+
+  <a class="social-link" href="https://www.tiktok.com/@khotton211" target="_blank" rel="noopener noreferrer">
+    <span class="social-icon tiktok-icon">
+      <img src="https://cdn.simpleicons.org/tiktok/FFFFFF" alt="TikTok">
+    </span>
+    <span><strong>TikTok</strong><small>@khotton211</small></span>
+  </a>
+
+  <a class="social-link" href="https://x.com/AlRaphyxq1t" target="_blank" rel="noopener noreferrer">
+    <span class="social-icon x-icon">
+      <img src="https://cdn.simpleicons.org/x/FFFFFF" alt="X">
+    </span>
+    <span><strong>X</strong><small>Al Raphy</small></span>
+  </a>
+
+  <a class="social-link" href="https://youtube.com/@alraphy-s3y8p" target="_blank" rel="noopener noreferrer">
+    <span class="social-icon youtube-icon">
+      <img src="https://cdn.simpleicons.org/youtube/FFFFFF" alt="YouTube">
+    </span>
+    <span><strong>YouTube</strong><small>Al Raphy</small></span>
+  </a>
+</div>
+
 <div class="footer">JUBA WEATHER © 2026<br>Powered by Open-Meteo</div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
